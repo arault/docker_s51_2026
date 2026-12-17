@@ -1,0 +1,16 @@
+---
+entryPoints:
+  web:
+    address: ":80"
+  # Exemple d'un autre entrypoint possible
+  # websecure:
+  #   address: ":443"
+
+api:
+  dashboard: true # Activer le dashboard de Traefik
+  insecure: true # Accès simplifié au dashboard (pas de critères de routage à configurer explicitement)
+
+providers:
+  docker:
+    endpoint: "unix:///run/docker.sock"
+    exposedByDefault: false
