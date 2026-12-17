@@ -1,21 +1,16 @@
 FROM debian:testing
 
 # Variables
-ARG user=camille
+ARG user
 ARG keypub_file=./tp_build_ed25519.pub
 
-# Installation serveur SSH
+# Installation serveur SSH et création utilisateur
 RUN apt update && \
-    apt install -y openssh-server
+    apt install -y openssh-server && \
+    useradd -m -s /bin/bash ${user}
 
-# Création utilisateur camille et 
 # configuration authentification avec clé SSH
-RUN useradd -m -s /bin/bash ${user} && \
-    mkdir -p /home/${user}/.ssh && \
-    chmod 700 /home/${user}/.ssh
-COPY ${keypub_file} /home/${user}/.ssh/authorized_keys
-RUN chmod 600 /home/${user}/.ssh/authorized_keys && \
-    chown -R ${user}:${user} /home/${user}/.ssh
+ADD --chown=${user} ssh_client_config_dir.tar.gz /home/${user}
 
 EXPOSE 22
 
