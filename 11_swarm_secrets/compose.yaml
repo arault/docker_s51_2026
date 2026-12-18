@@ -1,0 +1,65 @@
+---
+x-replicas: &nb-replicas
+  deploy:
+    replicas: 2
+
+x-nfs: &nfs-params
+  type: nfs
+  o: addr=192.168.56.200,vers=4
+
+services:
+  web:
+    image: nginx:1.31
+    ports:
+      - 80:80
+    volumes:
+      - html-nfs:/usr/share/nginx/html
+      - nginx-conf-nfs:/etc/nginx/conf.d/
+    networks:
+      lempnet:
+    <<: *nb-replicas
+
+  php:
+    image: php:8.5-fpm
+    volumes:
+      - html-nfs:/var/www/html
+    networks:
+      lempnet:
+    <<: *nb-replicas
+
+  db:
+    image: mariadb:12.3
+    volumes:
+      - datadb-nfs:/var/lib/mysql
+    secrets:
+      - mot_de_passe_db
+    environment:
+      - MARIADB_ROOT_PASSWORD=/run/secrets/mot_de_passe_db
+    networks:
+      lempnet:
+    deploy:
+      # mode: replicated # mode de réplication par défaut
+      replicas: 1
+
+secrets:
+  mot_de_passe_db:
+    external: true
+    name: test
+
+volumes:
+  datadb-nfs:
+    driver_opts:
+      type: nfs
+      o: addr=192.168.56.200,vers=4
+      device: ":/mariadb"
+  nginx-conf-nfs:
+    driver_opts:
+      <<: *nfs-params
+      device: ":/nginx-conf"
+  html-nfs:
+    driver_opts:
+      <<: *nfs-params
+      device: ":/html"
+
+networks:
+  lempnet:
