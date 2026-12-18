@@ -1,0 +1,52 @@
+---
+name: whostack-proxy
+services:
+  who-1:
+    image: traefik/whoami:v1.11
+    container_name: who-1
+    hostname: who-1
+    restart: unless-stopped
+    networks:
+      - proxynet
+      - whonet
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxynet
+      - traefik.http.routers.who1.rule=Host(`who-1.stage.local`)
+
+  who-2:
+    image: traefik/whoami:v1.11
+    container_name: who-2
+    hostname: who-2
+    restart: unless-stopped
+    networks:
+      - proxynet
+      - whonet
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxynet
+      - traefik.http.routers.who2.rule=PathPrefix(`/who-2`)
+      - traefik.http.middlewares.who2strip.stripprefix.prefixes=/who-2
+      - traefik.http.routers.who2.middlewares=who2strip
+
+  who-3:
+    image: traefik/whoami:v1.11
+    container_name: who-3
+    hostname: who-3
+    restart: unless-stopped
+    networks:
+      - proxynet
+      - whonet
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxynet
+      - traefik.http.routers.who3.rule=(PathPrefix(`/who-3`) && Host(`who-3.stage.local`))
+      - traefik.http.middlewares.who3strip.stripprefix.prefixes=/who-3
+      - traefik.http.routers.who3.middlewares=who3strip
+
+networks:
+  whonet:
+    driver_opts:
+      com.docker.network.bridge.name: whonet0
+  proxynet:
+    external: true
